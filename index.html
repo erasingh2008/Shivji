@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>SHIVA — A quiet space</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root{--bg:#090d18;--gold:#dfbd7d;--ink:#f3eee6;--muted:#aeb7c3;--line:#ffffff20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+.shell{min-height:100vh;background:radial-gradient(ellipse at 70% 10%,#23314a88,transparent 42%),#090d18}
+.top{height:70px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;letter-spacing:.24em;font-weight:700;font-size:13px}
+.om{width:34px;height:34px;border:1px solid #c6a567;border-radius:50%;display:grid;place-items:center;color:var(--gold);font:20px Georgia}
+.topright{display:flex;align-items:center;gap:14px}
+.tag{font-size:10px;color:#c9c0ad;letter-spacing:.12em;text-transform:uppercase}
+.toggle{background:#101827;border:1px solid var(--line);border-radius:22px;padding:9px 14px;color:#e6d5b4;font-size:11px}
+.page{max-width:1260px;margin:auto;padding:30px 5vw;display:grid;grid-template-columns:1.03fr .97fr;gap:5vw;align-items:center;min-height:calc(100vh - 70px)}
+.art{height:min(720px,80vh);min-height:560px;position:relative;overflow:hidden;border:1px solid #e1c48930;border-radius:220px 220px 18px 18px;background:#111a29;box-shadow:0 24px 80px #0008}
+.art-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s,transform 1.3s;filter:brightness(.62) saturate(.8)}
+.art:hover .art-bg{transform:scale(1.035)}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#080c1633 0%,#0b101d26 43%,#080c16e8 100%)}
+.portrait{position:absolute;z-index:1;height:76%;width:76%;left:50%;bottom:2%;transform:translateX(-50%);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 34px #0009);mask-image:linear-gradient(#000 78%,transparent 100%)}
+.aura{position:absolute;z-index:1;width:310px;height:420px;left:50%;top:15%;transform:translateX(-50%);border:1px solid #f0d39335;border-radius:50%;box-shadow:0 0 90px #d9b7732b,inset 0 0 60px #d9b77314}
+.mist{position:absolute;z-index:2;bottom:13%;width:200%;height:90px;left:-50%;background:linear-gradient(90deg,transparent,#d6dce21b,transparent);filter:blur(22px);animation:mist 10s ease-in-out infinite alternate}
+@keyframes mist{to{transform:translateX(12%)}}
+.stars{position:absolute;z-index:2;top:15%;right:18%;color:#f6daa1;font-size:15px;text-shadow:0 0 18px #dfbd7d}
+.artcaption{position:absolute;z-index:3;left:27px;bottom:24px}
+.micro{color:var(--gold);font-size:9px;letter-spacing:.28em;text-transform:uppercase}
+.artcaption p{font:20px 'Playfair Display',serif;margin:8px 0 0}
+.side{min-width:0}
+.overline{font-size:10px;letter-spacing:.28em;color:var(--gold);text-transform:uppercase;margin:0 0 18px}
+.side h1{font:500 clamp(42px,5vw,65px)/1.03 'Playfair Display',serif;letter-spacing:-.035em;margin:0 0 15px}
+.side h1 em{color:var(--gold);font-style:normal}
+.lead{color:var(--muted);font-size:13px;line-height:1.75;max-width:440px;margin:0 0 19px}
+.themes{display:flex;gap:8px;margin:0 0 18px}
+.theme{position:relative;width:69px;height:49px;border-radius:8px;overflow:hidden;border:1px solid #fff3;padding:0;background:#172033}
+.theme img{width:100%;height:100%;object-fit:cover;opacity:.78}
+.theme[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:2px}
+.theme span{position:absolute;inset:auto 0 0;background:#070a11b8;font-size:8px;padding:4px 3px;text-align:center}
+.box{background:linear-gradient(140deg,#141e2d,#101622);border:1px solid #e5cfaa30;border-radius:15px;padding:16px;box-shadow:0 16px 50px #0004}
+.chathead{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:10px;color:#c8c5bf;letter-spacing:.08em}
+.status{display:flex;align-items:center;gap:7px}
+.dot{height:6px;width:6px;border-radius:50%;background:#80b894;box-shadow:0 0 9px #80b894}
+.language{background:#131c2a;color:#dfd9ce;border:1px solid var(--line);border-radius:6px;padding:5px;font-size:10px}
+.messages{height:210px;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:14px 2px}
+.bubble{max-width:90%;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.6;white-space:pre-wrap}
+.bot{align-self:flex-start;background:#ffffff0b;border:1px solid #ffffff12;color:#e9e4dc;border-top-left-radius:3px}
+.user{align-self:flex-end;background:#c7a66b21;border:1px solid #c7a66b40;color:#f7e9cc;border-top-right-radius:3px}
+.typing{color:#aab2bd;font-size:11px;padding:0 4px}
+.suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:1px 0 12px}
+.chip{background:transparent;border:1px solid #ffffff24;border-radius:18px;padding:7px 10px;color:#d5cbb9;font-size:10px}
+.chip:hover,.control:hover{border-color:#d9bc7d;color:#f5deb1}
+.compose{display:flex;gap:7px;background:#090f1a;border:1px solid #ffffff22;border-radius:9px;padding:6px 6px 6px 12px}
+.compose input{background:transparent;border:0;outline:0;flex:1;min-width:0;color:#fff;font-size:12px}
+.compose input::placeholder{color:#778395}
+.iconbtn,.send{width:35px;height:34px;border-radius:7px;border:1px solid #ffffff20;background:#121d2b;color:#d6bb82;font-size:13px}
+.send{background:var(--gold);color:#111827;border-color:var(--gold)}
+.chatfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:13px;color:#8b96a5;font-size:9px}
+.actions{display:flex;gap:8px}
+.control{background:none;border:1px solid #ffffff1b;border-radius:16px;padding:6px 9px;color:#b9c0c9;font-size:9px}
+.notice{margin-top:12px;color:#798594;font-size:9px;line-height:1.55}
+.intro{position:fixed;z-index:20;inset:0;background:linear-gradient(#080c18a8,#080c18e8),url('himalaya-night.jpg') center/cover;display:none;align-items:center;justify-content:center;text-align:center}
+.intro.show{display:flex}
+.introinner{padding:26px}
+.intro .symbol{font:66px Georgia;color:#e9d09a;text-shadow:0 0 40px #e9d09a88}
+.intro h2{font:500 37px 'Playfair Display',serif;letter-spacing:.34em;margin:4px 0 8px}
+.intro p{font-size:10px;letter-spacing:.2em;color:#c3c8d0}
+.intro button{margin:20px 4px 0;padding:11px 16px;border-radius:25px;border:1px solid #ffffff48;background:#ffffff0c;color:#fff;font-size:11px}
+.intro .enter{background:var(--gold);border-color:var(--gold);color:#111827}
+.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+:focus-visible{outline:2px solid #f0cf89;outline-offset:3px}
+@media(max-width:850px){.page{grid-template-columns:1fr;gap:25px;padding-top:20px}.art{height:56vh;min-height:390px;max-height:560px;order:0}.side{order:1}.portrait{height:84%;width:85%}.side h1{font-size:48px}}
+@media(max-width:480px){.top{height:60px;padding:0 16px}.tag{display:none}.page{padding:17px 16px 27px;gap:22px}.art{height:40vh;min-height:300px;border-radius:160px 160px 14px 14px}.artcaption{left:18px;bottom:18px}.artcaption p{font-size:17px}.side h1{font-size:42px}.messages{height:190px}.chatfoot{align-items:flex-start;flex-direction:column}.themes{gap:7px}.theme{width:62px;height:45px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="om">ॐ</span><span>SHIVA</span></div>
+    <div class="topright">
+      <span class="tag">A quiet space for reflection</span>
+      <button id="musicToggle" class="toggle" aria-label="Play or mute intro music">♫ &nbsp; Sound off</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="art" aria-label="Shiva artwork with Himalayan scenery">
+      <img class="art-bg" id="scene" src="himalaya-night.jpg" alt="Starry Himalayan mountains">
+      <div class="aura"></div>
+      <span class="stars">✦ &nbsp; ✧</span>
+      <img class="portrait" id="portrait" src="shiva-reference.png" alt="Devotional artwork depicting Shiva in meditation">
+      <div class="mist"></div>
+      <div class="artcaption">
+        <span class="micro">A MOMENT OF STILLNESS</span>
+        <p id="sceneCaption">Under the Himalayan sky</p>
+      </div>
+    </section>
+
+    <section class="side">
+      <p class="overline">✦ &nbsp; YOUR QUIET SPACE</p>
+      <h1>When the world<br>gets loud, <em>begin here.</em></h1>
+      <p class="lead">A thoughtful companion for the questions, pauses, and possibilities along your path. Take a breath. What's on your mind?</p>
+
+      <div class="themes" aria-label="Choose a visual scene">
+        <button class="theme" data-scene="himalaya-night.jpg" data-caption="Under the Himalayan sky" aria-pressed="true" aria-label="Himalayan night scene"><img src="himalaya-night.jpg" alt=""><span>Himalaya</span></button>
+        <button class="theme" data-scene="kedarnath.jpg" data-caption="A view of Kedarnath Dham" aria-pressed="false" aria-label="Kedarnath scene"><img src="kedarnath.jpg" alt=""><span>Kedarnath</span></button>
+        <button class="theme" data-scene="trishul-damru.jpg" data-caption="Symbols of devotion" aria-pressed="false" aria-label="Sacred symbols scene"><img src="trishul-damru.jpg" alt=""><span>Sacred symbols</span></button>
+      </div>
+
+      <section class="box" aria-label="Chat with SHIVA">
+        <div class="chathead">
+          <span class="status"><i class="dot"></i> SHIVA IS HERE TO LISTEN</span>
+          <label><span class="sr">Chat language</span>
+            <select id="language" class="language">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="bubble bot">Welcome. You don't have to have it all figured out. We can start with one small thing.</div>
+        </div>
+
+        <div class="suggestions">
+          <button class="chip">Tell me about Kedarnath</button>
+          <button class="chip">Help me feel calm</button>
+          <button class="chip">Share a thought for today</button>
+        </div>
+
+        <form class="compose" id="form">
+          <input id="input" autocomplete="off" placeholder="Share what's on your mind…" aria-label="Write your message">
+          <button class="iconbtn" id="mic" type="button" title="Voice input" aria-label="Voice input">◖</button>
+          <button class="send" aria-label="Send message">➤</button>
+        </form>
+
+        <div class="chatfoot">
+          <span id="voiceStatus">◖ Voice replies on</span>
+          <div class="actions">
+            <button class="control" id="voiceToggle">Turn voice off</button>
+            <button class="control" id="replay">↻ Replay intro</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="notice">Interactive preview: sample replies run in this page. Connect a private server-side AI service to enable live AI chat. Your API key should never be placed in this HTML.</p>
+    </section>
+  </main>
+</div>
+
+<audio id="audio" src="shiv_kailasho_k_wasi.mp3" preload="metadata" loop></audio>
+
+<div class="intro" id="intro">
+  <div class="introinner">
+    <div class="symbol">ॐ</div>
+    <h2>SHIVA</h2>
+    <p>A MOMENT OF STILLNESS</p>
+    <button class="enter" id="enter">Enter your quiet space</button>
+    <button id="skip">Skip intro</button>
+    <button id="muteIntro">Start muted</button>
+  </div>
+</div>
+
+<script>
+const audio=document.querySelector('#audio');
+const intro=document.querySelector('#intro');
+const messages=document.querySelector('#messages');
+let voiceOn=true;
+
+window.addEventListener('load',()=>setTimeout(()=>intro.classList.add('show'),250));
+
+function closeIntro(){intro.classList.remove('show')}
+
+async function begin(withSound){
+  closeIntro();
+  audio.muted=!withSound;
+  if(withSound){
+    try{
+      await audio.play();
+      document.querySelector('#musicToggle').innerHTML='♫ &nbsp; Sound on';
+    }catch{
+      document.querySelector('#musicToggle').innerHTML='♫ &nbsp; Tap for sound';
+    }
+  }
+}
+
+document.querySelector('#enter').onclick=()=>begin(true);
+document.querySelector('#skip').onclick=closeIntro;
+document.querySelector('#muteIntro').onclick=()=>begin(false);
+
+document.querySelector('#musicToggle').onclick=async()=>{
+  if(audio.paused){
+    audio.muted=false;
+    try{
+      await audio.play();
+      document.querySelector('#musicToggle').innerHTML='♫ &nbsp; Sound on';
+    }catch{}
+  }else{
+    audio.pause();
+    document.querySelector('#musicToggle').innerHTML='♫ &nbsp; Sound off';
+  }
+};
+
+document.querySelector('#replay').onclick=()=>{
+  audio.currentTime=0;
+  intro.classList.add('show');
+};
+
+document.querySelectorAll('.theme').forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll('.theme').forEach(item=>item.setAttribute('aria-pressed','false'));
+    button.setAttribute('aria-pressed','true');
+    document.querySelector('#scene').src=button.dataset.scene;
+    document.querySelector('#scene').alt=button.getAttribute('aria-label');
+    document.querySelector('#sceneCaption').textContent=button.dataset.caption;
+  };
+});
+
+function addMessage(text,who){
+  const element=document.createElement('div');
+  element.className='bubble '+who;
+  element.textContent=text;
+  messages.appendChild(element);
+  messages.scrollTop=messages.scrollHeight;
+}
+
+function replyFor(text,language){
+  const question=text.toLowerCase();
+
+  if(language==='hi'){
+    if(/kedarnath|केदार/.test(question)){
+      return 'केदारनाथ धाम हिमालय में स्थित भगवान शिव को समर्पित एक पवित्र मंदिर है। इसकी शांत पर्वतीय वादियाँ कई यात्रियों के लिए चिंतन और श्रद्धा का स्थान हैं।';
+    }
+    if(/calm|शांत|तनाव|परेशान/.test(question)){
+      return 'एक पल रुकिए। धीरे-धीरे साँस अंदर लें, फिर आराम से बाहर छोड़ें। अभी आपको सब कुछ हल करने की ज़रूरत नहीं है।';
+    }
+    if(/today|thought|आज|विचार/.test(question)){
+      return 'आज का विचार: छोटे, धैर्यपूर्ण कदम भी आगे बढ़ना हैं। अपने प्रति थोड़ी दया रखें।';
+    }
+    return 'मैं आपकी बात सुन रहा हूँ। क्या आप थोड़ा और बताना चाहेंगे कि इस समय आपके मन में क्या चल रहा है?';
+  }
+
+  if(/kedarnath|temple|केदार/.test(question)){
+    return 'Kedarnath Dham is a sacred temple dedicated to Lord Shiva, set among the Garhwal Himalayas. Many visitors find the mountain setting a meaningful place for prayer and reflection.';
+  }
+  if(/calm|stress|anxious|peace|शांत/.test(question)){
+    return 'Let’s take one quiet moment. Breathe in gently for four counts, then breathe out slowly. You can take this one step at a time.';
+  }
+  if(/today|thought|inspire|motivat/.test(question)){
+    return 'A thought for today: steady, patient steps still move you forward. Give yourself room to begin again.';
+  }
+  if(/shiv|shiva|trishul|damru/.test(question)){
+    return 'In many traditions, Shiva is associated with meditation, transformation, and stillness. The trishul and damru are meaningful symbols in Shaivite art and devotion.';
+  }
+  return 'Thank you for sharing that with me. What feels like the most important part of it for you right now?';
+}
+
+function speak(text){
+  if(!voiceOn||!('speechSynthesis' in window)) return;
+
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  const language=document.querySelector('#language').value;
+  utterance.lang=language==='hi'?'hi-IN':'en-IN';
+  utterance.rate=.92;
+  speechSynthesis.speak(utterance);
+
+  document.querySelector('#voiceStatus').textContent='◖ Speaking…';
+  utterance.onend=()=>{
+    document.querySelector('#voiceStatus').textContent=voiceOn?'◖ Voice replies on':'◖ Voice replies off';
+  };
+}
+
+function send(text){
+  const value=(text??document.querySelector('#input').value).trim();
+  if(!value) return;
+
+  document.querySelector('#input').value='';
+  addMessage(value,'user');
+
+  const pending=document.createElement('div');
+  pending.className='typing';
+  pending.textContent=document.querySelector('#language').value==='hi'
+    ?'SHIVA सोच रहा है…'
+    :'SHIVA is reflecting…';
+  messages.appendChild(pending);
+  messages.scrollTop=messages.scrollHeight;
+
+  setTimeout(()=>{
+    pending.remove();
+    const answer=replyFor(value,document.querySelector('#language').value);
+    addMessage(answer,'bot');
+    speak(answer);
+  },650);
+}
+
+document.querySelector('#form').addEventListener('submit',event=>{
+  event.preventDefault();
+  send();
+});
+
+document.querySelectorAll('.chip').forEach(button=>{
+  button.onclick=()=>send(button.textContent);
+});
+
+document.querySelector('#voiceToggle').onclick=()=>{
+  voiceOn=!voiceOn;
+  document.querySelector('#voiceToggle').textContent=voiceOn?'Turn voice off':'Turn voice on';
+  document.querySelector('#voiceStatus').textContent=voiceOn?'◖ Voice replies on':'◖ Voice replies off';
+  if(!voiceOn&&'speechSynthesis' in window) speechSynthesis.cancel();
+};
+
+document.querySelector('#mic').onclick=()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){
+    document.querySelector('#voiceStatus').textContent='Voice input is not supported in this browser';
+    return;
+  }
+
+  const recognition=new Recognition();
+  recognition.lang=document.querySelector('#language').value==='hi'?'hi-IN':'en-IN';
+  recognition.onresult=event=>{
+    document.querySelector('#input').value=event.results[0][0].transcript;
+    document.querySelector('#input').focus();
+  };
+  recognition.onerror=()=>{
+    document.querySelector('#voiceStatus').textContent='Could not hear that. Try typing instead.';
+  };
+  recognition.start();
+};
+</script>
+</body>
+</html>
